@@ -18,7 +18,9 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 
+#include "rcpputils/compile_warnings.hpp"
 #include "rcpputils/shared_library.hpp"
 
 namespace
@@ -84,6 +86,15 @@ TEST(test_shared_library, failed_test) {
   }
 }
 
+TEST(test_shared_library, deprecated_string_constructor) {
+  const std::string library_name = rcpputils::get_platform_library_name("dummy_shared_library");
+  RCPPUTILS_DEPRECATION_WARNING_OFF_START;
+  auto library = std::make_shared<rcpputils::SharedLibrary>(library_name);
+  RCPPUTILS_DEPRECATION_WARNING_OFF_STOP;
+  EXPECT_TRUE(library->has_symbol("print_name"));
+  EXPECT_FALSE(library->get_library_path().empty());
+}
+
 TEST(test_shared_library, has_symbol_string_overload) {
   const std::string library_name = rcpputils::get_platform_library_name("dummy_shared_library");
   auto library = std::make_shared<rcpputils::SharedLibrary>(std::filesystem::path{library_name});
@@ -130,3 +141,7 @@ TEST(test_get_platform_library_name, failed_test) {
   std::string str(2000, 'A');
   EXPECT_THROW(rcpputils::get_platform_library_name(str), std::runtime_error);
 }
+
+// Copies would unload the library and free its path twice
+static_assert(!std::is_copy_constructible<rcpputils::SharedLibrary>::value, "");
+static_assert(!std::is_copy_assignable<rcpputils::SharedLibrary>::value, "");
