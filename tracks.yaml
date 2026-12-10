@@ -1,4 +1,4 @@
-release_repo_url: git@github.com:ros2-gbp/rcpputils-release
+release_repo_url: https://github.com/ros2-gbp/rcpputils-release.git
 tracks:
   dashing:
     actions:
